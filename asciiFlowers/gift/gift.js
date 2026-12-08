@@ -71,21 +71,32 @@
   const HOUSES = [-50, -41, -32, 112, 121, 131].map((x) => ({ x, w: 5 + R() * 3, h: 4 + R() * 2 }));
   const ICE = Array.from({ length: 18 }, () => ({ x: -90 + R() * 280, y: 104 + R() * 46, rx: 8 + R() * 14, ry: 1.4 + R() * 2.4 }));
   const BANDS = [
-    { y: 94, h: 70, amp: 7, k: 0.07, sp: 0.5, ph: 0.0, c: [60, 255, 170], a: 0.55 },
-    { y: 100, h: 55, amp: 5, k: 0.09, sp: -0.4, ph: 2.0, c: [40, 225, 235], a: 0.4 },
-    { y: 90, h: 80, amp: 9, k: 0.05, sp: 0.35, ph: 4.0, c: [90, 255, 120], a: 0.35 },
-    { y: 84, h: 60, amp: 8, k: 0.06, sp: -0.3, ph: 1.0, c: [160, 110, 255], a: 0.28 },
+    { y: 94, h: 105, amp: 7, k: 0.07, sp: 0.5, ph: 0.0, c: [60, 255, 170], a: 0.55 },
+    { y: 100, h: 85, amp: 5, k: 0.09, sp: -0.4, ph: 2.0, c: [40, 225, 235], a: 0.4 },
+    { y: 90, h: 115, amp: 9, k: 0.05, sp: 0.35, ph: 4.0, c: [90, 255, 120], a: 0.35 },
+    { y: 84, h: 90, amp: 8, k: 0.06, sp: -0.3, ph: 1.0, c: [160, 110, 255], a: 0.28 },
   ];
+  const R2 = rng(77);
   const TIERS = Array.from({ length: 7 }, (_, i) => ({
     yc: 118 - i * 11.5, hw: 25 - i * 3.4, hgt: 23 - i * 1.6,
-    nd: Array.from({ length: 34 }, () => ({ f: Math.sqrt(R()), u: R(), len: 2.4 + R() * 2.4, sh: R() })),
+    nd: Array.from({ length: 210 }, () => ({ f: Math.sqrt(R2()), u: R2(), len: 2 + R2() * 2.6, sh: R2() })),
+    snow: Array.from({ length: 14 }, () => ({ s: R2() < 0.5 ? -1 : 1, f: 0.15 + R2() * 0.85, r: 0.8 + R2() * 1.3 })),
   }));
-  const ORN = Array.from({ length: 30 }, (_, i) => { const u = 0.1 + R() * 0.85, y = 44 + u * 72, hw = (y - 40) * 0.25; return { x: 50 + (R() * 2 - 1) * hw * 0.85, y, r: 1.5 + R(), c: ['#e8303a', '#f5c542', '#4f7be8', '#dfe6f2', '#e8303a'][i % 5] }; });
-  const LIGHTS = Array.from({ length: 46 }, () => { const u = 0.05 + R() * 0.92, y = 44 + u * 72, hw = (y - 40) * 0.26; return { x: 50 + (R() * 2 - 1) * hw * 0.9, y, ph: R() * 6.28 }; });
+  const treePoint = (r) => { const ti = TIERS[Math.floor(r() * 7)], f = 0.2 + r() * 0.8, u = r(); return { x: 50 + (u * 2 - 1) * ti.hw * f * 0.88, y: ti.yc - ti.hgt + f * ti.hgt * 0.92 }; };
+  const ORN = Array.from({ length: 46 }, (_, i) => { const p = treePoint(R2); return { x: p.x, y: p.y, r: 1.7 + R2() * 1.3, c: ['#e8303a', '#f5c542', '#4f7be8', '#dfe6f2', '#e8303a'][i % 5] }; });
+  const LIGHTS = Array.from({ length: 110 }, () => { const p = treePoint(R2); return { x: p.x, y: p.y, ph: R2() * 6.28 }; });
   const GIFTS = [
     { x: 29, y: 135, w: 9, h: 7, c: '#2f6fd0', r: '#f4f4ff', d: 0.3 }, { x: 72, y: 136, w: 10, h: 8, c: '#c8202a', r: '#f5c542', d: 0.5 },
     { x: 19, y: 139, w: 7, h: 6, c: '#2f9f5a', r: '#ffd36a', d: 0.7 }, { x: 82, y: 140, w: 8, h: 6, c: '#8e44ad', r: '#ffffff', d: 0.9 },
+    // quà nhỏ sát hộp mèo, để cảnh zoom không bị trống
+    { x: 37, y: 142, w: 5.5, h: 4.5, c: '#e8a020', r: '#c8202a', d: 1.0 }, { x: 63, y: 143, w: 6.5, h: 5, c: '#2f9f5a', r: '#f4f4ff', d: 1.1 },
+    { x: 34, y: 137, w: 4, h: 3.6, c: '#c8202a', r: '#ffe27a', d: 1.2 }, { x: 66.5, y: 138, w: 4.5, h: 4, c: '#4f7be8', r: '#ffffff', d: 1.3 },
   ];
+  const CANES = [{ x: 40, y: 141, d: 1.4 }, { x: 60.5, y: 141.5, d: 1.5 }, { x: 31, y: 143, d: 1.6 }, { x: 69, y: 144, d: 1.7 }];
+  const DRIFTS = Array.from({ length: 16 }, () => ({ x: 14 + R2() * 72, y: 127 + R2() * 21, rx: 5 + R2() * 8, ry: 1 + R2() * 1.4 }));
+  const SPK = Array.from({ length: 90 }, () => ({ x: 14 + R2() * 72, y: 123 + R2() * 25, ph: R2() * 6.28 }));
+  const R3 = rng(5);
+  const METEORS = Array.from({ length: 40 }, (_, k) => ({ t0: 1.2 + k * 2.6 + R3() * 1.0, d: 0.8 + R3() * 0.5, xf: 0.5 + R3() * 0.5, yf: 0.02 + R3() * 0.3 }));
   const SPARKS = Array.from({ length: 40 }, () => { const a = -Math.PI * (0.15 + R() * 0.7); const v = 18 + R() * 40; return { vx: Math.cos(a) * v * 1.1, vy: Math.sin(a) * v, life: 1 + R(), c: R() < 0.5 ? '#ffe08a' : '#ffb6c8' }; });
   const KB = 0.3; // tỉ lệ thu nhỏ của hộp quà có mèo so với kích thước vẽ gốc
 
@@ -226,29 +237,41 @@
     g.addColorStop(0, '#02050f'); g.addColorStop(0.7, '#06122a'); g.addColorStop(1, '#050a18');
     ctx.fillStyle = g; ctx.fillRect(0, 0, cols, rows);
     for (const s of STARS) { ctx.fillStyle = `rgba(255,255,255,${0.35 + 0.65 * Math.abs(Math.sin(t * s.f + s.p))})`; ctx.fillRect((s.x * cols) | 0, (s.y * rows * 0.62) | 0, 1, 1); }
-    const u = ((t - 2) % 7) / 0.9; // sao băng
-    if (u > 0 && u < 1) { ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(cols * (0.85 - u * 0.35), rows * (0.08 + u * 0.1)); ctx.lineTo(cols * (0.85 - u * 0.35) + 7, rows * (0.08 + u * 0.1) - 2.5); ctx.stroke(); }
+    ctx.globalCompositeOperation = 'lighter';
+    for (const m of METEORS) {
+      const u = (t - m.t0) / m.d; if (u < 0 || u > 1) continue;
+      const hx = m.xf * cols - u * cols * 0.4, hy = m.yf * rows + u * cols * 0.4 * 0.34, al = Math.pow(Math.sin(u * Math.PI), 0.6);
+      for (let j = 0; j < 22; j++) {
+        const k = j / 22; ctx.fillStyle = `rgba(${200 + 55 * (1 - k) | 0},${225 + 30 * (1 - k) | 0},255,${al * Math.pow(1 - k, 1.4)})`;
+        ctx.fillRect(hx + j * 1.35, hy - j * 1.35 * 0.34, 1.6, 1.1);
+      }
+      ctx.fillStyle = `rgba(160,210,255,${0.28 * al})`; ell(hx, hy, 4.5, 3); ctx.fill();
+      ctx.fillStyle = `rgba(255,255,255,${al})`; ctx.fillRect(hx - 1, hy - 0.8, 2.4, 1.8);
+    }
+    ctx.globalCompositeOperation = 'source-over';
   }
   function drawAurora(t, inten, mirror) {
     ctx.save();
     if (mirror) { ctx.translate(0, 100); ctx.scale(1, -0.6); ctx.translate(0, -100); ctx.globalAlpha = 0.3; }
     ctx.globalCompositeOperation = 'lighter';
     BANDS.forEach((b, bi) => {
-      for (let x = -70; x <= 170; x += 1.7) {
+      for (let x = -70; x <= 170; x += 1.2) {
         const wv = Math.sin(x * b.k + t * b.sp + b.ph) * b.amp + Math.sin(x * b.k * 2.3 - t * b.sp * 0.7) * b.amp * 0.5;
         const yb = b.y + wv;
         const hh = b.h * (0.55 + 0.45 * Math.sin(x * 0.11 + t * 0.6 + b.ph * 2)) * (0.65 + 0.35 * Math.sin(x * 0.37 + t * 1.3 + bi)) * inten;
-        for (let j = 0; j < 6; j++) {
-          const a = inten * b.a * Math.pow(1 - j / 6, 1.5);
-          const pink = j >= 4 && Math.sin(t * 0.4 + x * 0.03 + bi) > 0.5;
+        const ray = 0.5 + 0.5 * Math.sin(x * 1.9 + t * 1.6 + bi * 2 + Math.sin(x * 0.3 + t) * 2); // tia sáng dọc
+        const sway = Math.sin(x * 0.05 + t * 0.5 + bi) * 4;
+        for (let j = 0; j < 8; j++) {
+          const f = j / 8, a = inten * b.a * 1.25 * (0.35 + 0.65 * ray) * Math.pow(1 - f, 1.2);
+          const pink = j >= 5 && Math.sin(t * 0.4 + x * 0.03 + bi) > 0.45;
           const c = pink ? [255, 90, 160] : b.c;
           ctx.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},${a})`;
-          ctx.fillRect(x, yb - hh * (j + 1) / 6, 1.9, hh / 6 + 0.3);
+          ctx.fillRect(x + sway * f, yb - hh * (j + 1) / 8, 1.5, hh / 8 + 0.3);
         }
       }
     });
     if (!mirror) {
-      ctx.strokeStyle = `rgba(170,255,235,${0.7 * inten})`; ctx.lineWidth = 0.8; ctx.beginPath();
+      ctx.strokeStyle = `rgba(190,255,240,${0.9 * inten})`; ctx.lineWidth = 1.4; ctx.beginPath();
       for (let x = -70; x <= 170; x += 3) { const b = BANDS[0]; const y = b.y + Math.sin(x * b.k + t * b.sp + b.ph) * b.amp + Math.sin(x * b.k * 2.3 - t * b.sp * 0.7) * b.amp * 0.5; x === -70 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
       ctx.stroke();
     }
@@ -275,7 +298,15 @@
     const m = smooth((t - T_TREE + 1.2) / 2); if (m <= 0) return;
     const g = ctx.createRadialGradient(50, 126, 2, 50, 128, 54);
     g.addColorStop(0, 'rgba(200,215,240,0.85)'); g.addColorStop(0.7, 'rgba(120,145,190,0.65)'); g.addColorStop(1, 'rgba(120,150,200,0)');
-    ctx.fillStyle = g; ell(50, 129, 56 * m, 11 * m); ctx.fill();
+    ctx.fillStyle = g; ell(50, 131, 58 * m, 14 * m); ctx.fill();
+  }
+  function drawGround(t) {
+    const m = smooth((t - T_TREE + 0.5) / 2); if (m <= 0) return;
+    ctx.fillStyle = 'rgba(240,247,255,0.32)';
+    for (const d of DRIFTS) { ell(d.x, d.y, d.rx * m, d.ry * m); ctx.fill(); }
+    ctx.globalCompositeOperation = 'lighter';
+    for (const k of SPK) { ctx.fillStyle = `rgba(255,255,255,${m * (0.25 + 0.75 * Math.max(0, Math.sin(t * 2.2 + k.ph)))})`; ctx.fillRect(k.x, k.y, 1.2, 1.2); }
+    ctx.globalCompositeOperation = 'source-over';
   }
   function drawTree(t) {
     const g = clamp((t - T_TREE) / 6.5); if (g <= 0) return;
@@ -283,17 +314,20 @@
     TIERS.forEach((ti, i) => {
       const s = easeOutBack(clamp((g * 8.8 - i) / 1.8)); if (s <= 0.01) return;
       ctx.save(); ctx.translate(50, ti.yc); ctx.scale(s, s); ctx.translate(-50, -ti.yc);
-      const ay = ti.yc - ti.hgt;
-      ctx.fillStyle = `rgb(${24 + i * 3},${72 + i * 7},${44 + i * 3})`;
-      ctx.beginPath(); ctx.moveTo(50, ay); ctx.lineTo(50 - ti.hw, ti.yc);
-      for (let k = 1; k <= 6; k++) ctx.lineTo(50 - ti.hw + k * (ti.hw / 3), ti.yc + (k % 2 ? 2.6 : 0));
-      ctx.lineTo(50 + ti.hw, ti.yc); ctx.closePath(); ctx.fill();
-      ctx.lineWidth = 0.8;
+      const ay = ti.yc - ti.hgt, hw = ti.hw + 1.5;
+      const gr = ctx.createLinearGradient(0, ay, 0, ti.yc + 3);
+      gr.addColorStop(0, `rgb(${34 + i * 3},${104 + i * 6},${62 + i * 3})`); gr.addColorStop(1, `rgb(${16 + i * 2},${64 + i * 5},${40 + i * 2})`);
+      ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(50, ay); ctx.lineTo(50 - hw, ti.yc + 1);
+      const N = 6; for (let k = 0; k < N; k++) { const x1 = 50 - hw + (k + 1) * (hw * 2 / N); ctx.quadraticCurveTo(x1 - hw / N, ti.yc + 5.5, x1, ti.yc + 1); }
+      ctx.closePath(); ctx.fill();
+      ctx.lineWidth = 1.1; ctx.lineCap = 'round';
       for (const n of ti.nd) {
         const px = 50 + (n.u * 2 - 1) * ti.hw * n.f, py = ay + n.f * ti.hgt, a = Math.PI / 2 + (n.u * 2 - 1) * 0.9 + Math.sin(t * 0.8 + i) * 0.05;
-        ctx.strokeStyle = `rgb(${50 + n.sh * 40 | 0},${130 + n.sh * 70 | 0},${70 + n.sh * 40 | 0})`;
+        ctx.strokeStyle = `rgb(${60 + n.sh * 60 | 0},${150 + n.sh * 80 | 0},${85 + n.sh * 50 | 0})`;
         ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + Math.cos(a) * n.len, py + Math.sin(a) * n.len); ctx.stroke();
       }
+      ctx.fillStyle = 'rgba(235,245,255,0.85)'; // tuyết đọng trên cành
+      for (const sn of ti.snow) { ell(50 + sn.s * ti.hw * sn.f * 0.92, ay + sn.f * ti.hgt, sn.r * 1.4, sn.r * 0.7); ctx.fill(); }
       ctx.restore();
     });
     // dây kim tuyến
@@ -315,8 +349,8 @@
       const fa = smooth((t - T_ORN - 2) / 1.5); ctx.globalCompositeOperation = 'lighter';
       for (const l of LIGHTS) {
         const a = fa * (0.5 + 0.5 * Math.sin(t * 3 + l.ph));
-        ctx.fillStyle = `rgba(255,236,170,${a})`; ctx.fillRect(l.x - 0.6, l.y - 0.6, 1.4, 1.4);
-        ctx.fillStyle = `rgba(255,220,140,${a * 0.18})`; ell(l.x, l.y, 2.6, 2.6); ctx.fill();
+        ctx.fillStyle = `rgba(255,236,170,${a})`; ctx.fillRect(l.x - 0.8, l.y - 0.8, 1.8, 1.8);
+        ctx.fillStyle = `rgba(255,220,140,${a * 0.28})`; ell(l.x, l.y, 3.2, 3.2); ctx.fill();
       }
       ctx.globalCompositeOperation = 'source-over';
     }
@@ -338,6 +372,13 @@
       ctx.fillStyle = g.c; ctx.fillRect(-g.w / 2, -g.h, g.w, g.h);
       ctx.fillStyle = g.r; ctx.fillRect(-0.8, -g.h, 1.6, g.h); ctx.fillRect(-g.w / 2, -g.h / 2 - 0.8, g.w, 1.6);
       ell(-1.6, -g.h - 1, 1.8, 1.1, -0.4); ctx.fill(); ell(1.6, -g.h - 1, 1.8, 1.1, 0.4); ctx.fill();
+      ctx.restore();
+    }
+    for (const c of CANES) {
+      const s = easeOutBack((t - T_GIFT - c.d) / 0.5); if (s <= 0) continue;
+      ctx.save(); ctx.translate(c.x, c.y); ctx.scale(s, s); ctx.lineCap = 'butt'; ctx.lineWidth = 1.5;
+      const path = () => { ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -7); ctx.arc(1.6, -7, 1.6, Math.PI, 0); ctx.stroke(); };
+      ctx.strokeStyle = '#fff'; path(); ctx.strokeStyle = '#e8303a'; ctx.setLineDash([1.2, 1.2]); path(); ctx.setLineDash([]);
       ctx.restore();
     }
   }
@@ -405,16 +446,33 @@
   }
   function drawText(t) {
     const a = smooth((t - T_TEXT) / 1.4); if (a <= 0) return;
-    scr(); ctx.globalAlpha = a; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    const lines = [[L1, 0.17, 0.125], [L2, 0.17, 0.1]]; let y = rows * A * 0.15;
-    for (const [txt, , rel] of lines) {
-      if (!txt) continue;
-      let size = cols * rel; const font = (s) => `italic bold ${s}px Georgia, "Times New Roman", serif`;
-      ctx.font = font(size); const w = ctx.measureText(txt).width; if (w > cols * 0.92) { size = size * cols * 0.92 / w; ctx.font = font(size); }
-      ctx.fillStyle = 'rgba(255,200,110,0.07)'; ell(cols / 2, y, Math.min(w, cols * 0.92) / 2 + 5, size * 0.75); ctx.fill();
-      const g = ctx.createLinearGradient(0, y - size / 2, 0, y + size / 2); g.addColorStop(0, '#fff3b8'); g.addColorStop(1, '#e2ae44');
-      ctx.fillStyle = g; ctx.fillText(txt, cols / 2, y); y += size * 1.3;
-    }
+    const src = [L1, L2].filter(Boolean); if (!src.length) return;
+    scr(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    const size = cols * 0.17, maxW = cols * 0.9;
+    ctx.font = `bold ${size}px "Segoe UI", Arial, Helvetica, sans-serif`;
+    // tự xuống dòng theo từ để chữ to, nét dày, dễ đọc ở độ phân giải thấp
+    const items = [];
+    src.forEach((line, li) => {
+      let cur = '';
+      for (const w of line.split(/\s+/).filter(Boolean)) {
+        const test = cur ? cur + ' ' + w : w;
+        if (cur && ctx.measureText(test).width > maxW) { items.push([cur, li]); cur = w; } else cur = test;
+      }
+      if (cur) items.push([cur, li]);
+    });
+    const lh = size * 0.98, total = lh * items.length, top = rows * A * 0.28 - total / 2;
+    // nền tối mờ để pháo hoa / cực quang không đè lên chữ
+    const bg = ctx.createLinearGradient(0, top - 8, 0, top + total + 8);
+    bg.addColorStop(0, 'rgba(2,5,14,0)'); bg.addColorStop(0.12, `rgba(2,5,14,${0.9 * a})`); bg.addColorStop(0.88, `rgba(2,5,14,${0.9 * a})`); bg.addColorStop(1, 'rgba(2,5,14,0)');
+    ctx.globalAlpha = 1; ctx.fillStyle = bg; ctx.fillRect(0, top - 8, cols, total + 16);
+    ctx.globalAlpha = a;
+    items.forEach(([txt, li], k) => {
+      const y = top + lh * (k + 0.5), w = ctx.measureText(txt).width, sx = Math.min(1, maxW / w);
+      ctx.save(); ctx.translate(cols / 2, y); ctx.scale(sx, 1);
+      ctx.strokeStyle = '#000'; ctx.lineWidth = size * 0.12; ctx.strokeText(txt, 0, 0); // viền đen tách các nét chữ
+      ctx.fillStyle = li ? '#ffe0a0' : '#fff6c8'; ctx.fillText(txt, 0, 0);
+      ctx.restore();
+    });
     ctx.globalAlpha = 1;
   }
 
@@ -427,13 +485,13 @@
   }
   function renderScene(t) {
     CAM = camera(t);
-    const inten = smooth(t / 3) * (1 - 0.55 * smooth((t - T_TREE - 3) / 3) + 0.45 * smooth((t - T_ZOUT) / 4));
+    const inten = smooth(t / 3) * (1 - 0.28 * smooth((t - T_TREE - 3) / 3) + 0.25 * smooth((t - T_ZOUT) / 4));
     drawSky(t); setCam();
     drawAurora(t, inten, false);
     drawHorizonLake(t, inten);
-    drawMound(t); drawTree(t); drawSmallGifts(t);
+    drawMound(t); drawGround(t); drawTree(t); drawSmallGifts(t);
     const zf = CAM.z > 1 ? smooth((CAM.z - 1) / 1.6) : 0; // làm tối nền khi zoom vào hộp quà
-    if (zf > 0) { ident(); ctx.fillStyle = `rgba(0,0,0,${0.66 * zf})`; ctx.fillRect(0, 0, cols, rows); }
+    if (zf > 0) { ident(); ctx.fillStyle = `rgba(0,0,0,${0.36 * zf})`; ctx.fillRect(0, 0, cols, rows); }
     drawCatBox(t);
     setCam(); drawFireworks(t);
     drawFlakes(t); drawText(t);
