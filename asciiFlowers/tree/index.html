@@ -12,4 +12,16 @@ html,body{margin:0;height:100%;background:#0b0d11;overflow:hidden;font-family:sy
 #err{color:#ff9a9a}@media(max-width:760px){#hud{display:none}}
 </style>  <script type="module" crossorigin src="./assets/index-BKKtuKbW.js"></script>
 </head><body><div id="app"><div id="cam"><video id="v" playsinline muted></video><canvas id="o"></canvas></div><canvas id="c"></canvas></div>
-<div id="hud"></div><div id="st"></div></body></html>
+<div id="hud"></div><div id="st"></div><script>
+/* Cảnh báo khi mở trong trình duyệt tích hợp của ứng dụng (Zalo, Messenger, Facebook...), thường bị chặn camera. */
+(function(){
+  var ua=navigator.userAgent||'';
+  if(!/Zalo|FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\/|MicroMessenger|TikTok|musical_ly|Snapchat/i.test(ua)) return;
+  var d=document.createElement('div');
+  d.style.cssText='position:fixed;left:12px;right:12px;bottom:16px;z-index:9;background:#000c;color:#ffd36b;padding:12px 14px;border-radius:12px;font:14px/1.5 system-ui,sans-serif;text-align:center';
+  d.textContent='Trình duyệt trong ứng dụng thường chặn camera. Hãy bấm nút ⋯ rồi chọn "Mở bằng Safari" hoặc "Mở bằng Chrome". (Chạm để ẩn)';
+  d.onclick=function(){d.remove();};
+  document.body.appendChild(d);
+})();
+</script>
+</body></html>
