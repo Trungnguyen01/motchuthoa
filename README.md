@@ -74,9 +74,14 @@ Thư mục [`tree/`](tree/) chứa một trang riêng: cây thông Noel 3D đi�
 - Không có camera thì vẫn chơi được bằng phím: `1` đến `6` bật từng hiệu ứng, `R` đặt lại, `H` ẩn bảng hướng dẫn.
 - Nguồn gốc: trang này là bản build của dự án gốc của **tubakhxn** (xem ghi chú trong `tree/index.html`). Hãy giữ phần ghi công này và kiểm tra giấy phép ở repo gốc nếu muốn chia sẻ lại.
 
-## 🎁 Hộp quà và chú mèo ASCII
+## 🎁 Phim ASCII Giáng sinh: cực quang, cây thông, hộp quà và pháo hoa
 
-Thư mục [`gift/`](gift/) là một trang riêng: hộp quà Giáng sinh rung lên, nắp bật ra, chú mèo xám trồi lên chớp mắt, nhắm mắt cười, tim bay lên rồi hiện dòng chữ **Merry Christmas**, tất cả vẽ bằng ký tự ASCII màu.
+Thư mục [`gift/`](gift/) là một "phim" ASCII dài khoảng 50 giây, vẽ hoàn toàn bằng ký tự màu:
+
+1. **Cực quang** loé lên trên hồ băng đầy sao.
+2. Một gò tuyết hiện ra, **cây thông mọc** từng tầng, được quấn kim tuyến, treo cầu, giăng đèn và đặt ngôi sao, quanh gốc có các hộp quà.
+3. Máy quay **zoom sát hộp quà**: hộp rung, nắp bật ra, **chú mèo thò đầu ra**, chớp mắt, nhắm mắt cười, và **tim bay lên**.
+4. Sau khi tim bay hết, máy quay **zoom ra xa**, **pháo hoa** nổ khắp bầu trời cùng dòng chữ **Merry Christmas & Happy New Year**.
 
 **▶ Xem demo:** `https://trungnguyen01.github.io/motchuthoa/gift/`
 
@@ -88,11 +93,11 @@ Tuỳ chọn qua URL:
 
 | Tham số | Ví dụ | Ý nghĩa |
 |---|---|---|
-| `l1`, `l2` | `?l1=Giáng%20sinh&l2=An%20lành` | Đổi hai dòng chữ cuối cảnh |
-| `t` | `?t=9` | Bắt đầu từ giây thứ 9 |
+| `l1`, `l2` | `?l1=Giáng%20sinh%20vui%20vẻ&l2=Chúc%20mừng%20năm%20mới` | Đổi hai dòng chữ cuối phim |
+| `t` | `?t=22` | Bắt đầu từ giây thứ 22 (ví dụ `?t=26` xem thẳng cảnh mèo, `?t=43` xem pháo hoa) |
 
-Tự chỉnh trong `gift/gift.js` (khối **CÁ NHÂN HOÁ Ở ĐÂY**): hai dòng chữ, bộ ký tự `RAMP`, số cột `COLS` và các mốc thời gian `T_*`.
-Cảnh này được vẽ lại bằng code riêng, lấy cảm hứng từ một video hoạt hình ASCII Giáng sinh trên Instagram.
+Tự chỉnh trong `gift/gift.js` (khối **CÁ NHÂN HOÁ Ở ĐÂY**): hai dòng chữ, bộ ký tự `RAMP`, số cột `COLS` và các mốc thời gian `T_*` của từng cảnh.
+Cảnh được vẽ lại bằng code riêng, lấy cảm hứng từ một số video hoạt hình ASCII trên Instagram.
 
 ## Giấy phép
 
