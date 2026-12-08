@@ -67,9 +67,32 @@ Thư mục [`tree/`](tree/) chứa một trang riêng: cây thông Noel 3D đi�
 
 - Trình duyệt sẽ hỏi quyền dùng **camera**. Hình ảnh chỉ xử lý ngay trên máy bạn, không gửi đi đâu.
 - Cần **HTTPS** hoặc `localhost` để bật camera (GitHub Pages đã có HTTPS). Mở thẳng file bằng `file://` có thể không chạy.
-- Cần kết nối internet lần đầu để tải model nhận diện tay (từ jsDelivr và Google Storage).
+- Cần kết nối internet lần đầu để tải model nhận diện tay (khoảng 17 MB). Các file wasm đã nằm sẵn trong `tree/wasm/`. Để tải nhanh hơn, đặt thêm `hand_landmarker.task` vào `tree/models/` (xem `tree/models/README.txt`), nếu không có trang sẽ tự tải từ Google.
+- Trên điện thoại hãy mở bằng **Safari / Chrome**, không mở trong trình duyệt tích hợp của Zalo, Messenger, Facebook (các app này thường chặn camera).
+- Cây **không tự hiện**, phải làm cử chỉ trước camera: mở bàn tay để hiện vòng tròn, rồi giơ thêm bàn tay thứ hai và giữ vài giây để cây mọc. Sau đó: một ngón tay giơ lên (đèn), hai bàn tay mở (quà), tạo hình trái tim (tuần lộc), nắm tay (tuyết). Di chuyển một bàn tay để xoay cây.
+- Mẹo để nhận diện tốt: đủ sáng, để bàn tay cách camera khoảng 40 đến 70 cm, giữ yên mỗi cử chỉ khoảng nửa giây.
 - Không có camera thì vẫn chơi được bằng phím: `1` đến `6` bật từng hiệu ứng, `R` đặt lại, `H` ẩn bảng hướng dẫn.
 - Nguồn gốc: trang này là bản build của dự án gốc của **tubakhxn** (xem ghi chú trong `tree/index.html`). Hãy giữ phần ghi công này và kiểm tra giấy phép ở repo gốc nếu muốn chia sẻ lại.
+
+## 🎁 Hộp quà và chú mèo ASCII
+
+Thư mục [`gift/`](gift/) là một trang riêng: hộp quà Giáng sinh rung lên, nắp bật ra, chú mèo xám trồi lên chớp mắt, nhắm mắt cười, tim bay lên rồi hiện dòng chữ **Merry Christmas**, tất cả vẽ bằng ký tự ASCII màu.
+
+**▶ Xem demo:** `https://trungnguyen01.github.io/motchuthoa/gift/`
+
+| Thao tác | Tác dụng |
+|---|---|
+| Click / chạm, `Space` hoặc `R` | Phát lại từ đầu |
+
+Tuỳ chọn qua URL:
+
+| Tham số | Ví dụ | Ý nghĩa |
+|---|---|---|
+| `l1`, `l2` | `?l1=Giáng%20sinh&l2=An%20lành` | Đổi hai dòng chữ cuối cảnh |
+| `t` | `?t=9` | Bắt đầu từ giây thứ 9 |
+
+Tự chỉnh trong `gift/gift.js` (khối **CÁ NHÂN HOÁ Ở ĐÂY**): hai dòng chữ, bộ ký tự `RAMP`, số cột `COLS` và các mốc thời gian `T_*`.
+Cảnh này được vẽ lại bằng code riêng, lấy cảm hứng từ một video hoạt hình ASCII Giáng sinh trên Instagram.
 
 ## Giấy phép
 
