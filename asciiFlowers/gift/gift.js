@@ -273,7 +273,7 @@
     if (fade <= 0.01 || t < SANTA_T0) return;
     const k = Math.floor((t - SANTA_T0) / SANTA_GAP), u = (t - SANTA_T0 - k * SANTA_GAP) / SANTA_LEN;
     if (u < 0 || u > 1) return;
-    const x = lerp(-64, 168, u), y = (k % 2 ? 36 : 25) - Math.sin(u * Math.PI) * 4 + Math.sin(t * 2.2) * 1.4;
+    const x = lerp(-64, 168, u), y = (k % 2 ? 47 : 39) - Math.sin(u * Math.PI) * 4 + Math.sin(t * 2.2) * 1.4;
     ctx.save(); ctx.globalAlpha = fade; ctx.translate(x, y); ctx.rotate(Math.sin(t * 1.6) * 0.04 - 0.03); ctx.scale(1.25, 1.25);
     // vệt lấp lánh phía sau
     for (let i = 0; i < 26; i++) {
