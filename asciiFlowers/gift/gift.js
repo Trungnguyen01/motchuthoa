@@ -538,17 +538,39 @@
   }
 
   // ---------- vòng lặp & điều khiển ----------
-  let t0 = performance.now(), lastFrame = 0;
-  const replay = () => { t0 = performance.now(); };
-  if (q.has('t')) t0 = performance.now() - (parseFloat(q.get('t')) || 0) * 1000;
+  const bgm = document.getElementById('bgm'), hint = document.getElementById('hint'), muteBtn = document.getElementById('mute');
+  let t0 = performance.now(), lastFrame = 0, started = q.has('t'), audioOn = false, noAudio = !bgm;
+  if (q.has('t')) { t0 = performance.now() - (parseFloat(q.get('t')) || 0) * 1000; if (hint) hint.innerHTML = '🔊 Chạm để bật nhạc'; }
+  const animTime = () => (performance.now() - t0) / 1000;
+  function playFrom(sec) { // nhạc chạy cùng nhịp với phim: nhạc nhẹ lúc cực quang, sôi lên đúng lúc cây thông mọc
+    if (!bgm || noAudio) return;
+    try { bgm.currentTime = Math.max(0, sec); } catch (e) {}
+    const p = bgm.play(); if (p && p.catch) p.catch(() => {});
+    audioOn = true; if (hint) hint.style.display = 'none'; if (muteBtn) muteBtn.style.display = 'block';
+  }
+  const replay = () => { t0 = performance.now(); playFrom(0); };
+  function act() {
+    if (!started) { started = true; t0 = performance.now(); playFrom(0); return; } // chạm lần đầu: bắt đầu phim + nhạc
+    if (!audioOn && !noAudio) { playFrom(animTime()); return; } // mở bằng ?t=: chạm lần đầu chỉ bật nhạc
+    replay();
+  }
+  const toggleMute = () => { bgm.muted = !bgm.muted; if (muteBtn) muteBtn.textContent = bgm.muted ? '🔇' : '🔊'; };
+  if (bgm) bgm.addEventListener('error', () => { // không có file nhạc: phim vẫn chạy bình thường, không cần chạm
+    noAudio = true; if (!started) { started = true; t0 = performance.now(); }
+    if (hint) hint.style.display = 'none'; if (muteBtn) muteBtn.style.display = 'none';
+  });
+  if (muteBtn) muteBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleMute(); });
   window.addEventListener('resize', resize);
-  screen.addEventListener('click', replay);
-  window.addEventListener('keydown', (e) => { const k = e.key.toLowerCase(); if (k === ' ' || k === 'r') { e.preventDefault(); replay(); } });
+  screen.addEventListener('click', act);
+  window.addEventListener('keydown', (e) => {
+    const k = e.key.toLowerCase();
+    if (k === ' ' || k === 'r') { e.preventDefault(); act(); } else if (k === 'm' && bgm) toggleMute();
+  });
   resize();
   function frame(now) {
     requestAnimationFrame(frame);
     if (now - lastFrame < 1000 / FPS - 1) return;
-    lastFrame = now; draw((now - t0) / 1000);
+    lastFrame = now; draw(started ? animTime() : 0);
   }
   requestAnimationFrame(frame);
 })();

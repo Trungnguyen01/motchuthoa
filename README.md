@@ -87,14 +87,20 @@ Thư mục [`gift/`](gift/) là một "phim" ASCII dài khoảng một phút, v�
 
 | Thao tác | Tác dụng |
 |---|---|
-| Click / chạm, `Space` hoặc `R` | Phát lại từ đầu |
+| Chạm lần đầu | Bắt đầu phim và bật nhạc (trình duyệt chỉ cho phát nhạc sau khi người xem chạm) |
+| Click / chạm, `Space` hoặc `R` | Phát lại phim và nhạc từ đầu |
+| Nút 🔊 góc phải trên, hoặc phím `M` | Tắt / bật tiếng |
+
+Nhạc nền là file `gift/music.m4a` (khoảng 2.5 MB, 2 phút 36 giây). Nhạc chạy cùng nhịp với phim: đoạn đầu nhẹ khi có cực quang, nhạc sôi lên đúng lúc cây thông mọc. Nếu xoá file này, phim vẫn chạy bình thường nhưng không có tiếng.
+
+> **Bản quyền nhạc:** bài hát thuộc về chủ sở hữu của nó (Changg, Smokele và hãng đĩa). Đăng công khai lên GitHub có thể bị gỡ theo yêu cầu bản quyền. Nếu muốn công khai lâu dài, hãy thay `music.m4a` bằng nhạc không bản quyền hoặc nhạc của chính bạn.
 
 Tuỳ chọn qua URL:
 
 | Tham số | Ví dụ | Ý nghĩa |
 |---|---|---|
 | `l1`, `l2` | `?l1=Giáng%20sinh%20vui%20vẻ&l2=Chúc%20mừng%20năm%20mới` | Đổi hai dòng chữ cuối phim |
-| `t` | `?t=22` | Bắt đầu từ giây thứ 22 (ví dụ `?t=26` xem thẳng cảnh mèo, `?t=43` xem pháo hoa) |
+| `t` | `?t=22` | Bắt đầu từ giây thứ 22 (chạm một lần để bật nhạc) (ví dụ `?t=26` xem thẳng cảnh mèo, `?t=43` xem pháo hoa) |
 
 Tự chỉnh trong `gift/gift.js` (khối **CÁ NHÂN HOÁ Ở ĐÂY**): hai dòng chữ, bộ ký tự `RAMP`, số cột `COLS` và các mốc thời gian `T_*` của từng cảnh.
 Cảnh được vẽ lại bằng code riêng, lấy cảm hứng từ một số video hoạt hình ASCII trên Instagram.

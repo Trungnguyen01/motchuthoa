@@ -13,10 +13,18 @@
 <style>
   html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
   canvas { display: block; width: 100vw; height: 100vh; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; }
+  #hint { position: fixed; left: 0; right: 0; bottom: 14%; text-align: center; color: #ffe9a8; font: 600 20px/1.5 system-ui, sans-serif; text-shadow: 0 0 12px #000, 0 0 4px #000; pointer-events: none; animation: pulse 1.6s ease-in-out infinite; }
+  #hint small { display: block; font-size: 14px; font-weight: 400; opacity: .85; }
+  @keyframes pulse { 50% { opacity: .45; } }
+  #mute { position: fixed; top: 12px; right: 12px; width: 40px; height: 40px; border-radius: 50%; border: 1px solid #fff4; background: #0008; color: #fff; font-size: 18px; cursor: pointer; z-index: 5; display: none; }
 </style>
 </head>
 <body>
 <canvas id="screen"></canvas>
+<audio id="bgm" src="music.m4a" preload="auto"></audio>
+<div id="hint">🎁 Chạm để bắt đầu<small>🔊 Bật âm thanh để nghe nhạc</small></div>
+<button id="mute" aria-label="Bật/tắt nhạc">🔊</button>
+
 <script>document.write('<script src="gift.js?v=' + Date.now() + '"><\/script>');</script>
 </body>
 </html>
