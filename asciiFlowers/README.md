@@ -76,9 +76,9 @@ Thư mục [`tree/`](tree/) chứa một trang riêng: cây thông Noel 3D đi�
 
 ## 🎁 Phim ASCII Giáng sinh: cực quang, cây thông, hộp quà và pháo hoa
 
-Thư mục [`gift/`](gift/) là một "phim" ASCII dài khoảng 50 giây, vẽ hoàn toàn bằng ký tự màu:
+Thư mục [`gift/`](gift/) là một "phim" ASCII dài khoảng một phút, vẽ hoàn toàn bằng ký tự màu:
 
-1. **Cực quang** loé lên trên hồ băng đầy sao.
+1. **Cực quang** loé lên trên hồ băng đầy sao, **ông già Noel** lái xe trượt tuyết cùng tuần lộc mũi đỏ bay ngang bầu trời từ trái sang phải (bay qua vài lượt, rồi mờ dần khi pháo hoa bắt đầu).
 2. Một gò tuyết hiện ra, **cây thông mọc** từng tầng, được quấn kim tuyến, treo cầu, giăng đèn và đặt ngôi sao, quanh gốc có các hộp quà.
 3. Máy quay **zoom sát hộp quà**: hộp rung, nắp bật ra, **chú mèo thò đầu ra**, chớp mắt, nhắm mắt cười, và **tim bay lên**.
 4. Sau khi tim bay hết, máy quay **zoom ra xa**, **pháo hoa** nổ khắp bầu trời cùng dòng chữ **Merry Christmas & Happy New Year**.
