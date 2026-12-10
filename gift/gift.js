@@ -20,29 +20,17 @@
         T_SHAKE = 28.0, T_POP = 29.2, T_RISE = 29.5, T_LOOK = 31.5, T_HAPPY = 34.5, T_MEOW = 36.5,
         T_HEART = 34.2, // tim bắt đầu bay (6 trái)
         T_ZOUT = 42.0,  // zoom ra xa
-        T_FW = 45.0,    // pháo hoa
-        T_TEXT = 52.0;  // chữ chúc mừng
+        T_GLOBE = 47.5, // quả cầu tuyết
+        T_FW = 55.0,    // pháo hoa
+        T_TEXT = 62.0;  // hạt pháo hoa tụ thành chữ chúc mừng
   // =============================================================
 
   const q = new URLSearchParams(location.search);
   const L1 = q.has('l1') ? q.get('l1').slice(0, 30) : LINE1;
   const L2 = q.has('l2') ? q.get('l2').slice(0, 30) : LINE2;
 
-  // Tên người nhận (?to=Lan) và lời nhắn cuối phim (?msg=...)
+  // Tên người nhận (?to=Lan)
   const TO = (q.get('to') || '').slice(0, 20);
-  const MSG = q.has('msg') ? q.get('msg').slice(0, 60) : `Gửi ${TO || 'bạn'}, với thật nhiều thương`;
-  // Lời dẫn chuyện: [từ giây, đến giây, nội dung]. Sửa tuỳ ý, nhớ khớp mốc thời gian ở trên.
-  const CAPTIONS = [
-    [1, 5.5, TO ? `${TO} ơi, đêm nay trời đẹp lắm…` : 'Đêm nay trời đẹp lắm…'],
-    [6, 10, 'Cực quang nhảy múa để chào bạn'],
-    [11, 17.5, 'Rồi một cái cây mọc lên giữa tuyết…'],
-    [18.5, 23, 'Mỗi ánh đèn là một điều ước nhỏ'],
-    [24, 28, 'Có một món quà đang đợi bạn…'],
-    [29.8, 34, 'Ồ, có ai trong hộp quà này!'],
-    [35, 41.5, 'Bé mèo gửi bạn thật nhiều thương'],
-    [42.5, 51, 'Chúc bạn một mùa đông thật ấm'],
-    [T_TEXT + 2, Infinity, MSG],
-  ];
 
   const FPS = 30;
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -66,6 +54,7 @@
     off.width = cols; off.height = rows;
     screen.width = Math.round(W * dpr); screen.height = Math.round(H * dpr);
     S = Math.min(cols / 100, (rows * A) / 150) * 0.98;
+    TXT = null; // dựng lại chữ khi đổi kích thước
   }
   // Máy quay: z = độ zoom, (cx, cy) = điểm thế giới nằm giữa màn hình.
   let CAM = { z: 1, cx: 50, cy: 76 };
@@ -103,6 +92,10 @@
   const R2 = rng(77);
   for (let i = 0; i < 56; i++) FLAKES.push({ x: R2(), y: R2(), v: 0.05 + R2() * 0.09, a: 0.3 + R2() * 0.5, ph: R2() * 6.28 });
   for (let i = 0; i < 16; i++) BOKEH.push({ x: R2(), y: R2() * 0.6, r: 0.05 + R2() * 0.08, c: ['255,210,120', '255,110,110', '130,230,150', '255,235,200'][Math.floor(R2() * 4)], p: R2() * 6.28 });
+  for (let i = 0; i < 60; i++) STARS.push({ x: R2(), y: R2(), f: 0.8 + R2() * 2.5, p: R2() * 6.28 });
+  TIERS.forEach((ti, i) => { for (let k = 0; k < Math.round(320 - i * 30); k++) TP.push({ i, f: Math.pow(R2(), 0.55), th: R2() * 6.2832, sh: R2() }); });
+  const RIP = Array.from({ length: 70 }, () => ({ x: -60 + R2() * 220, y: 103 + R2() * 45, w: 4 + R2() * 10, p: R2() * 6.28 }));
+  const GLF = Array.from({ length: 110 }, () => ({ u0: R2(), ph: R2() * 6.28, sp: 0.05 + R2() * 0.08, rr: R2() }));
   const SNOWSPK = Array.from({ length: 80 }, () => ({ x: 50 + (R() * 2 - 1) * 54, y: 124 + R() * 22, p: R() * 6.28 }));
   const GIFTS = [
     { x: 29, y: 135, w: 9, h: 7, c: '#2f6fd0', r: '#f4f4ff', d: 0.3 }, { x: 72, y: 136, w: 10, h: 8, c: '#c8202a', r: '#f5c542', d: 0.5 },
@@ -174,6 +167,9 @@
     // vằn trán
     ctx.strokeStyle = 'rgba(110,110,125,0.75)'; ctx.lineWidth = 0.8; ctx.lineCap = 'round';
     for (const dx of [-3, 0, 3]) { ctx.beginPath(); ctx.moveTo(dx, -17); ctx.lineTo(dx * 0.8, -11); ctx.stroke(); }
+    // mũ Noel
+    ctx.fillStyle = '#d42a2a'; ctx.beginPath(); ctx.moveTo(-15, -15); ctx.quadraticCurveTo(-12, -36, 12, -40); ctx.quadraticCurveTo(14, -28, 15, -15); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#f4f4f8'; ell(0, -15, 17, 3.4); ctx.fill(); ell(12.5, -40, 3.3, 3.3); ctx.fill();
     // má hồng
     ctx.fillStyle = closed ? 'rgba(255,120,150,0.85)' : 'rgba(255,130,155,0.6)';
     ell(-15, 6, 4.4, 2.6); ctx.fill(); ell(15, 6, 4.4, 2.6); ctx.fill();
@@ -270,7 +266,7 @@
         const yb = b.y + wave(b, x);
         const hh = b.h * (0.6 + 0.4 * Math.sin(x * 0.09 + t * 0.5 + b.ph * 2)) * (0.75 + 0.25 * Math.sin(x * 0.23 + t * 1.1 + bi)) * inten;
         for (let j = 0; j < 6; j++) {
-          const a = inten * b.a * 0.6 * Math.pow(1 - j / 6, 1.1) * (0.88 + 0.12 * Math.sin(x * 0.5 + t * 2));
+          const a = inten * b.a * 0.6 * Math.pow(1 - j / 6, 1.1) * (0.88 + 0.12 * Math.sin(x * 0.5 + t * 2)) * (1 + 0.8 * Math.pow(Math.max(0, Math.sin(x * 0.55 + t * 0.7 + bi * 2)), 6));
           const c = j >= 4 && Math.sin(t * 0.4 + x * 0.03 + bi) > 0.5 ? [255, 90, 160] : b.c;
           const w = 0.45 * warm, W3 = [255, 150, 170];
           ctx.fillStyle = `rgba(${lerp(c[0], W3[0], w) | 0},${lerp(c[1], W3[1], w) | 0},${lerp(c[2], W3[2], w) | 0},${a})`;
@@ -288,14 +284,15 @@
   // ---------- ông già Noel, xe trượt tuyết và tuần lộc bay ngang ----------
   // Mỗi lượt bay từ trái sang phải mất SANTA_LEN giây; lặp lại mỗi SANTA_GAP giây.
   // Từ lúc zoom ra xa đến khi pháo hoa bắt đầu, ông mờ dần rồi biến mất.
-  const SANTA_T0 = 1.2, SANTA_LEN = 9.5, SANTA_GAP = 12;
+  const SANTA_FLIGHTS = [1.2, 13.2, 41.2], SANTA_LEN = 9.5; // giây bắt đầu mỗi lượt bay
   function drawSanta(t) {
-    const fade = 1 - smooth((t - T_ZOUT) / (T_FW + 3 - T_ZOUT));
-    if (fade <= 0.01 || t < SANTA_T0) return;
-    const k = Math.floor((t - SANTA_T0) / SANTA_GAP), u = (t - SANTA_T0 - k * SANTA_GAP) / SANTA_LEN;
-    if (u < 0 || u > 1) return;
-    const x = lerp(-64, 168, u), y = (k % 2 ? 47 : 39) - Math.sin(u * Math.PI) * 4 + Math.sin(t * 2.2) * 1.4;
-    ctx.save(); ctx.globalAlpha = fade; ctx.translate(x, y); ctx.rotate(Math.sin(t * 1.6) * 0.04 - 0.03); ctx.scale(1.25, 1.25);
+    const fade = 1 - smooth((t - T_ZOUT - 3) / (T_GLOBE - T_ZOUT - 3));
+    const s0 = SANTA_FLIGHTS.find((a) => t >= a && t <= a + SANTA_LEN);
+    if (fade <= 0.01 || s0 === undefined) return;
+    const u = (t - s0) / SANTA_LEN;
+    // bay chéo từ trái-thấp (gần) lên phải-cao (xa), nhỏ dần để tạo chiều sâu
+    const x = lerp(-64, 168, u), y = lerp(62, 28, u) + Math.sin(t * 2.2) * 1.2, sc = lerp(1.5, 0.4, u);
+    ctx.save(); ctx.globalAlpha = fade * (1 - smooth((u - 0.85) / 0.15)); ctx.translate(x, y); ctx.rotate(Math.sin(t * 1.6) * 0.04 - 0.12); ctx.scale(sc, sc);
     // vệt lấp lánh phía sau
     for (let i = 0; i < 26; i++) {
       ctx.fillStyle = `rgba(255,215,90,${(1 - i / 26) * 0.9 * (0.6 + 0.4 * Math.sin(t * 9 + i * 1.7))})`;
@@ -349,6 +346,7 @@
     drawAurora(t, inten, true);
     ctx.fillStyle = 'rgba(150,185,225,0.2)';
     for (const p of ICE) { ell(p.x, p.y, p.rx, p.ry); ctx.fill(); }
+    for (const r of RIP) { ctx.fillStyle = `rgba(150,235,230,${0.1 + 0.1 * Math.sin(t * 1.3 + r.p)})`; ctx.fillRect(r.x + Math.sin(t * 0.6 + r.p) * 3, r.y, r.w, 0.6); }
   }
 
   // ---------- gò tuyết, cây thông, quà ----------
@@ -368,7 +366,7 @@
       const s = sc[p.i]; if (s <= 0.02) continue;
       const ti = TIERS[p.i], a = p.th + rot, dep = Math.sin(a);
       const y0 = ti.yc - ti.hgt + p.f * ti.hgt + Math.pow(p.f, 3) * 2.6 * (0.5 + 0.5 * Math.sin(p.th * 5));
-      ctx.fillStyle = TREE_COL[((p.sh * 15) | 0) * 8 + (((dep * 0.5 + 0.5) * 7) | 0)];
+      ctx.fillStyle = p.sh > 0.96 && Math.sin(t * 3 + p.th * 13) > 0.8 ? '#f4ffe8' : TREE_COL[((p.sh * 15) | 0) * 8 + (((dep * 0.5 + 0.5) * 7) | 0)];
       ctx.fillRect(50 + Math.cos(a) * p.f * ti.hw * s - 0.7, ti.yc + (y0 - ti.yc) * s - 0.7, 1.5, 1.5);
     }
     const gp = clamp((t - (T_TREE + 5.5)) / 2.5); // dây kim tuyến xoắn quanh cây
@@ -427,6 +425,16 @@
     rg.addColorStop(0, `rgba(255,205,170,${(0.04 + 0.3 * gl) * pulse})`); rg.addColorStop(1, 'rgba(255,205,170,0)');
     ctx.fillStyle = rg; ctx.fillRect(-60, 0, 220, 200);
     ctx.globalCompositeOperation = 'source-over';
+    const oa = smooth((t - T_ZIN - 1) / 1.5); // quả cầu treo phía sau mèo
+    if (oa > 0) {
+      for (const [ox, oy, oc] of [[14, 78, '#e8303a'], [30, 88, '#f5c542'], [70, 86, '#4f7be8'], [86, 77, '#e8303a'], [22, 98, '#dfe6f2'], [78, 99, '#f5c542']]) {
+        const bx = ox + Math.sin(t * 1.4 + ox) * 1.2;
+        ctx.globalAlpha = oa; ctx.strokeStyle = 'rgba(240,220,160,0.7)'; ctx.lineWidth = 0.4; ctx.beginPath(); ctx.moveTo(ox, 60); ctx.lineTo(bx, oy - 3.2); ctx.stroke();
+        const og = ctx.createRadialGradient(bx - 1, oy - 1, 0.3, bx, oy, 3.6); og.addColorStop(0, '#fff'); og.addColorStop(0.35, oc); og.addColorStop(1, '#3a0a10');
+        ctx.fillStyle = og; ell(bx, oy, 3.2, 3.2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
     drawBoxBack();
     const rise = t < T_RISE ? 0 : easeOutBack((t - T_RISE) / 1.2);
     if (rise > 0) { ctx.save(); ctx.beginPath(); ctx.rect(-10, -10, 120, 154); ctx.clip(); drawKitten(t, rise); ctx.restore(); }
@@ -442,34 +450,119 @@
 
   // ---------- pháo hoa ----------
   const FW = ['#ff8fc0', '#ffd36a', '#f4f4ff', '#6fe3d0', '#b79cff', '#ff6a6a', '#8fd0ff'];
-  function drawFireworks(t) {
+  function drawFireworks(t) { // hạt chấm nhỏ nhiều màu, dày, có vệt sáng
     if (t < T_FW - 1) return;
     ctx.globalCompositeOperation = 'lighter';
-    const sz = Math.max(2.8, 2.7 / (S * CAM.z)); // đủ lớn để chiếm trọn một ô ký tự khi zoom ra xa
-    const gap = 0.5, k1 = Math.floor((t - T_FW) / gap) + 1, k0 = Math.max(0, Math.floor((t - T_FW - 5) / gap));
+    const sz = Math.max(2.2, 2.1 / (S * CAM.z)); // đủ lớn để chiếm trọn một ô ký tự khi zoom ra xa
+    const gap = 0.4, k1 = Math.floor((t - T_FW) / gap) + 1, k0 = Math.max(0, Math.floor((t - T_FW - 5) / gap)), N = 110;
     for (let k = k0; k <= k1; k++) {
-      const r = rng(k * 7919 + 13);
-      const x0 = -18 + r() * 136, y0 = T_FW + k * gap < T_TEXT - 1 ? -45 + r() * 95 : -2 + r() * 58, type = k % 4, col = FW[Math.floor(r() * FW.length)], col2 = FW[Math.floor(r() * FW.length)];
-      const Rad = 32 + r() * 20, tb = T_FW + k * gap + 0.8, age = t - tb, life = type === 2 ? 3.4 : 2.4;
-      const ru = (t - (tb - 0.8)) / 0.8;
-      if (ru > 0 && ru < 1) { const y = lerp(100, y0, 1 - Math.pow(1 - ru, 2)); ctx.globalAlpha = 1; ctx.fillStyle = '#fff2cc'; ctx.fillRect(x0 - sz / 2, y - sz / 2, sz, sz); ctx.globalAlpha = 0.5; ctx.fillStyle = '#ffc878'; ctx.fillRect(x0 - sz / 3, y, sz * 0.66, 9); }
-      const n = type === 1 ? 52 : type === 2 ? 64 : 72;
-      const pr = []; for (let j = 0; j < n; j++) pr.push([r(), r()]); // luôn tiêu thụ cùng số số ngẫu nhiên
+      const tl = T_FW + k * gap; if (tl > T_TEXT - 0.8) break;
+      const r = rng(k * 7919 + 13), x0 = -18 + r() * 136, y0 = -45 + r() * 95, type = k % 5;
+      const cs = [FW[Math.floor(r() * FW.length)], FW[Math.floor(r() * FW.length)], '#ffffff'];
+      const Rad = 30 + r() * 22, tb = tl + 0.8, age = t - tb, life = type === 2 ? 3.6 : 2.6, ru = (t - tl) / 0.8;
+      if (ru > 0 && ru < 1) { // tên lửa bay lên từ chân trời
+        const y = lerp(100, y0, 1 - Math.pow(1 - ru, 2));
+        for (let q = 0; q < 7; q++) { ctx.globalAlpha = 0.6 * (1 - q / 7); ctx.fillStyle = '#ffc878'; ctx.fillRect(x0 - sz / 3, y + q * 2.2, sz * 0.66, sz * 0.66); }
+        ctx.globalAlpha = 1; ctx.fillStyle = '#fff2cc'; ctx.fillRect(x0 - sz / 2, y - sz / 2, sz, sz);
+      }
+      const pr = []; for (let j = 0; j < N; j++) pr.push([r(), r()]); // luôn tiêu thụ cùng số số ngẫu nhiên
       if (age < 0 || age > life) continue;
       if (age < 0.18) { const g = ctx.createRadialGradient(x0, y0, 0, x0, y0, 16); g.addColorStop(0, `rgba(255,250,230,${0.9 * (1 - age / 0.18)})`); g.addColorStop(1, 'rgba(255,250,230,0)'); ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.fillRect(x0 - 16, y0 - 16, 32, 32); }
-      for (let j = 0; j < n; j++) {
-        let ang = pr[j][0] * Math.PI * 2, rad = Rad * (0.55 + 0.45 * pr[j][1]), c = col;
-        if (type === 1) { ang = (j / n) * Math.PI * 2; rad = Rad; }
-        else if (type === 2) { rad = Rad * 0.8 * (0.6 + 0.4 * pr[j][1]); c = '#ffcf70'; }
-        else if (type === 3) { rad = j % 2 ? Rad : Rad * 0.55; c = j % 2 ? col2 : col; }
-        const grav = (type === 2 ? 26 : 12) * age * age;
-        const e = 1 - Math.exp(-age * 3.4), al = Math.pow(1 - age / life, 1.3) * (0.65 + 0.35 * Math.sin(age * 35 + j * 1.7));
-        ctx.fillStyle = c;
-        ctx.globalAlpha = clamp(al); ctx.fillRect(x0 + Math.cos(ang) * rad * e - sz / 2, y0 + Math.sin(ang) * rad * e + grav - sz / 2, sz, sz);
-        if (age > 0.07) { const e2 = 1 - Math.exp(-(age - 0.07) * 3.4); ctx.globalAlpha = clamp(al * 0.45); ctx.fillRect(x0 + Math.cos(ang) * rad * e2 - sz * 0.4, y0 + Math.sin(ang) * rad * e2 + (type === 2 ? 26 : 12) * (age - 0.07) * (age - 0.07) - sz * 0.4, sz * 0.8, sz * 0.8); }
+      const gv = type === 2 ? 26 : 14;
+      for (let j = 0; j < N; j++) {
+        let ang = pr[j][0] * Math.PI * 2, rad = Rad * (0.5 + 0.5 * pr[j][1]);
+        if (type === 1) { ang = (j / N) * Math.PI * 2; rad = Rad; }
+        else if (type === 2) rad *= 0.8;
+        else if (type === 3) rad = j % 2 ? Rad : Rad * 0.55;
+        let px = Math.cos(ang) * rad, py = Math.sin(ang) * rad;
+        if (type === 4) { const a2 = (j / N) * Math.PI * 2; px = 16 * Math.pow(Math.sin(a2), 3) * Rad / 17; py = -(13 * Math.cos(a2) - 5 * Math.cos(2 * a2) - 2 * Math.cos(3 * a2) - Math.cos(4 * a2)) * Rad / 17; } // nổ hình trái tim
+        const e = 1 - Math.exp(-age * 3.4), al = Math.pow(1 - age / life, 1.3) * (0.6 + 0.4 * Math.sin(age * 35 + j * 1.7));
+        ctx.fillStyle = type === 2 ? '#ffcf70' : cs[j % 3];
+        ctx.globalAlpha = clamp(al); ctx.fillRect(x0 + px * e - sz / 2, y0 + py * e + gv * age * age - sz / 2, sz, sz);
+        if (age > 0.07) { const a2 = age - 0.07, e2 = 1 - Math.exp(-a2 * 3.4); ctx.globalAlpha = clamp(al * 0.45); ctx.fillRect(x0 + px * e2 - sz * 0.4, y0 + py * e2 + gv * a2 * a2 - sz * 0.4, sz * 0.8, sz * 0.8); }
       }
     }
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  }
+
+  // Chữ chúc mừng: mỗi điểm ảnh của chữ là một hạt pháo hoa, bay từ ba vụ nổ về đúng chỗ.
+  let TXT = null;
+  function buildText() {
+    const wrap = (str) => { const out = []; let cur = ''; for (const w of str.split(/\s+/)) { if (!w) continue; if (cur && (cur + ' ' + w).length > 9) { out.push(cur); cur = w; } else cur = cur ? cur + ' ' + w : w; } if (cur) out.push(cur); return out; };
+    const lines = [...wrap(L1), ...wrap(L2)];
+    const c = document.createElement('canvas'); c.width = cols; c.height = Math.ceil(rows * A);
+    const x = c.getContext('2d', { willReadFrequently: true });
+    const font = (z) => `900 ${z}px "Arial Black", Impact, "Trebuchet MS", Verdana, sans-serif`;
+    x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff';
+    const sizes = lines.map((l) => { const z = cols * 0.16; x.font = font(z); const w = x.measureText(l).width; return w > cols * 0.9 ? z * cols * 0.9 / w : z; });
+    const top = rows * A * 0.05; let y = top;
+    lines.forEach((l, i) => { y += sizes[i] * 0.575; x.font = font(sizes[i]); x.fillText(l, cols / 2, y); y += sizes[i] * 0.575; });
+    const d = x.getImageData(0, 0, c.width, c.height).data, r = rng(5), pts = [];
+    const bc = [[cols * 0.25, rows * A * 0.35], [cols * 0.5, rows * A * 0.22], [cols * 0.75, rows * A * 0.35]];
+    for (let py = 0; py < c.height; py++) for (let px = 0; px < c.width; px++) {
+      if (d[(py * c.width + px) * 4 + 3] < 128) continue;
+      const b = bc[(r() * 3) | 0], a = r() * 6.2832, rr = 8 + r() * 26, f = clamp((py - top) / (y - top));
+      pts.push({ x: px + 0.5, y: py + 0.5, cx: b[0], cy: b[1], sx: b[0] + Math.cos(a) * rr, sy: b[1] + Math.sin(a) * rr, d: r() * 1.2, cf: FW[(r() * FW.length) | 0], cg: `rgb(${255 - f * 15 | 0},${246 - f * 62 | 0},${192 - f * 128 | 0})`, p: r() * 6.28 });
+    }
+    TXT = pts;
+  }
+  function drawTextParticles(t) {
+    const tt = t - (T_TEXT - 3.4); if (tt < 0) return;
+    if (!TXT) buildText();
+    scr();
+    const ua = clamp(tt / 0.6), ea = 1 - (1 - ua) * (1 - ua);
+    for (const p of TXT) {
+      const ub = smooth((tt - 0.6 - p.d) / 1.8), ax = p.cx + (p.sx - p.cx) * ea, ay = p.cy + (p.sy - p.cy) * ea;
+      ctx.globalAlpha = ub < 1 ? 0.9 : 0.75 + 0.25 * Math.sin(t * 4 + p.p);
+      ctx.fillStyle = ub < 1 ? p.cf : p.cg;
+      ctx.fillRect(ax + (p.x - ax) * ub - 0.6, ay + (p.y - ay) * ub - 0.6 * A, 1.2, 1.2 * A);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // ---------- quả cầu tuyết có người tuyết ----------
+  function drawGlobe(t) {
+    const a = smooth((t - T_GLOBE) / 1.5) * (1 - smooth((t - (T_FW - 1.5)) / 1.5)); if (a <= 0.01) return;
+    ident();
+    const bg = ctx.createLinearGradient(0, 0, 0, rows); bg.addColorStop(0, '#050b1e'); bg.addColorStop(1, '#0b1a3a');
+    ctx.globalAlpha = a * 0.95; ctx.fillStyle = bg; ctx.fillRect(0, 0, cols, rows);
+    ctx.setTransform(S, 0, 0, S / A, cols / 2 - 50 * S, rows / 2 - 76 * S / A); // khung nhìn cố định, không theo máy quay
+    ctx.globalAlpha = a;
+    const cx = 50, cy = 74, Rg = 33, sw = Math.max(0, 1 - (t - T_GLOBE - 1) / 3); // sw: lắc quả cầu lúc mới hiện
+    ctx.globalCompositeOperation = 'lighter';
+    const gl = ctx.createRadialGradient(cx, cy, 10, cx, cy, 58); gl.addColorStop(0, 'rgba(110,160,255,0.28)'); gl.addColorStop(1, 'rgba(110,160,255,0)');
+    ctx.fillStyle = gl; ctx.fillRect(-20, 10, 140, 140);
+    ctx.globalCompositeOperation = 'source-over';
+    const ig = ctx.createRadialGradient(cx, cy - 6, 4, cx, cy, Rg); ig.addColorStop(0, 'rgba(40,75,140,0.7)'); ig.addColorStop(1, 'rgba(12,28,70,0.85)');
+    ctx.fillStyle = ig; ell(cx, cy, Rg, Rg); ctx.fill();
+    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, Rg - 0.6, 0, 6.2832); ctx.clip();
+    const mg = ctx.createLinearGradient(0, 92, 0, 108); mg.addColorStop(0, '#f2f6ff'); mg.addColorStop(1, '#9fb6e0');
+    ctx.fillStyle = mg; ell(50, 108, 36, 14); ctx.fill();
+    ctx.save(); ctx.translate(50, 95); ctx.rotate(Math.sin(t * 1.2) * 0.02 + sw * Math.sin(t * 9) * 0.04); ctx.translate(-50, -95);
+    const ball = (x, y, r) => { const g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.35, r * 0.2, x, y, r); g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#b4c8ee'); ctx.fillStyle = g; ell(x, y, r, r); ctx.fill(); };
+    ctx.strokeStyle = '#7a4a22'; ctx.lineWidth = 1; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(44.5, 74); ctx.lineTo(37, 67.5); ctx.moveTo(55.5, 74); ctx.lineTo(63, 67.5); ctx.moveTo(40, 70) ; ctx.lineTo(38.5, 66.5); ctx.moveTo(60, 70); ctx.lineTo(61.5, 66.5); ctx.stroke();
+    ball(50, 87, 8); ball(50, 74, 6); ball(50, 64, 4.4);
+    ctx.fillStyle = '#d42a2a'; ctx.fillRect(45.4, 67.6, 9.2, 1.7); ctx.fillRect(52, 68.8, 1.8, 4.6);
+    ctx.fillStyle = '#3a3550'; ctx.fillRect(44.8, 59.4, 10.4, 1.3); ctx.fillRect(46.6, 53, 6.8, 6.6);
+    ctx.fillStyle = '#d42a2a'; ctx.fillRect(46.6, 57.4, 6.8, 1.4);
+    ctx.fillStyle = '#0a0a14'; ell(48.4, 62.8, 0.55, 0.55); ctx.fill(); ell(51.6, 62.8, 0.55, 0.55); ctx.fill();
+    for (const by of [72, 75.5, 85, 89]) { ell(50, by, 0.65, 0.65); ctx.fill(); }
+    ctx.fillStyle = '#ff8a2a'; ctx.beginPath(); ctx.moveTo(50, 64); ctx.lineTo(54.4, 65.2); ctx.lineTo(50, 65.8); ctx.closePath(); ctx.fill();
+    ctx.restore();
+    for (const f of GLF) { // tuyết xoáy trong quả cầu
+      const u = (f.u0 + t * f.sp * (1 + sw * 4)) % 1, x = 50 + Math.sin(t * 0.9 + f.ph + u * 5) * (6 + f.rr * 26) + sw * 8 * Math.sin(t * 7 + f.ph), y = 44 + u * 62;
+      ctx.fillStyle = `rgba(255,255,255,${0.5 + 0.5 * Math.sin(t * 3 + f.ph)})`; ctx.fillRect(x, y, 1.2, 1.1);
+    }
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(190,215,255,0.85)'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.arc(cx, cy, Rg, 0, 6.2832); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(cx, cy, Rg - 3.5, 3.55, 4.5); ctx.stroke();
+    ctx.fillStyle = 'rgba(0,0,0,0.4)'; ell(50, 129.5, 40, 3); ctx.fill();
+    const bs = ctx.createLinearGradient(0, 104, 0, 126); bs.addColorStop(0, '#3b63c0'); bs.addColorStop(1, '#1b2f73');
+    ctx.fillStyle = bs; ctx.beginPath(); ctx.moveTo(22, 106); ctx.lineTo(78, 106); ctx.lineTo(84, 126); ctx.lineTo(16, 126); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#e8c25a'; ctx.fillRect(19, 104, 62, 3.2); ctx.fillRect(14, 125, 72, 2.4);
+    ctx.fillStyle = '#f5d77a'; for (let x = 24; x < 78; x += 6) { ell(x, 116, 0.9, 0.9); ctx.fill(); }
+    ctx.globalAlpha = 1;
   }
 
   function drawFlakes(t) {
@@ -487,44 +580,6 @@
       ctx.fillStyle = `rgba(${b.c},${0.22 * zf * (0.6 + 0.4 * Math.sin(t * 1.5 + b.p))})`; ell(x, y, r, r); ctx.fill();
     }
     ctx.globalCompositeOperation = 'source-over';
-  }
-  function drawText(t) {
-    const a = smooth((t - T_TEXT) / 1.4); if (a <= 0) return;
-    const wrap = (str) => { const out = []; let cur = ''; for (const w of str.split(/\s+/)) { if (!w) continue; if (cur && (cur + ' ' + w).length > 9) { out.push(cur); cur = w; } else cur = cur ? cur + ' ' + w : w; } if (cur) out.push(cur); return out; };
-    const lines = [...wrap(L1), ...wrap(L2)];
-    const font = (z) => `900 ${z}px "Arial Black", Impact, "Trebuchet MS", Verdana, sans-serif`;
-    scr(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    const sizes = lines.map((l) => { let z = cols * 0.16; ctx.font = font(z); const w = ctx.measureText(l).width; return w > cols * 0.9 ? z * cols * 0.9 / w : z; });
-    const total = sizes.reduce((s, z) => s + z * 1.15, 0), y0 = rows * A * 0.05;
-    ctx.globalAlpha = a * 0.38; ctx.fillStyle = '#000'; ctx.fillRect(cols * 0.03, y0 - 4, cols * 0.94, total + 8); // nền tối mờ cho chữ nổi
-    ctx.globalAlpha = a; let y = y0;
-    lines.forEach((l, i) => {
-      const z = sizes[i]; y += z * 0.575; ctx.font = font(z);
-      ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(0,0,0,0.9)'; ctx.lineWidth = z * 0.14; ctx.strokeText(l, cols / 2, y);
-      const g = ctx.createLinearGradient(0, y - z / 2, 0, y + z / 2); g.addColorStop(0, '#fff6c0'); g.addColorStop(1, '#f0b840');
-      ctx.fillStyle = g; ctx.fillText(l, cols / 2, y); y += z * 0.575;
-    });
-    ctx.globalAlpha = 1;
-  }
-
-  function drawCaption(t) { // lời dẫn gõ chữ dần ở đáy màn hình
-    const c = CAPTIONS.find(([a, b]) => t >= a && t < b); if (!c) return;
-    const [a, b, str] = c, fade = clamp((b - t) / 0.8);
-    const lines = []; let cur = '';
-    for (const w of str.split(/\s+/)) { if (cur && (cur + ' ' + w).length > 16) { lines.push(cur); cur = w; } else cur = cur ? cur + ' ' + w : w; }
-    if (cur) lines.push(cur);
-    const font = (z) => `700 ${z}px "Trebuchet MS", Verdana, sans-serif`;
-    scr(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    let z = cols * 0.075; ctx.font = font(z);
-    const wmax = Math.max(...lines.map((l) => ctx.measureText(l).width)); if (wmax > cols * 0.9) { z *= cols * 0.9 / wmax; ctx.font = font(z); }
-    const h = lines.length * z * 1.25, yb = rows * A * 0.92; let left = Math.ceil((t - a) * 20);
-    ctx.globalAlpha = 0.4 * fade; ctx.fillStyle = '#000'; ctx.fillRect(cols * 0.04, yb - h - 3, cols * 0.92, h + 6);
-    ctx.globalAlpha = fade; ctx.lineJoin = 'round'; ctx.lineWidth = z * 0.16; ctx.strokeStyle = 'rgba(0,0,0,0.9)'; ctx.fillStyle = '#fff6d8';
-    lines.forEach((l, i) => {
-      const s2 = l.slice(0, Math.max(0, left)); left -= l.length + 1;
-      const y = yb - h + (i + 0.5) * z * 1.25; ctx.strokeText(s2, cols / 2, y); ctx.fillText(s2, cols / 2, y);
-    });
-    ctx.globalAlpha = 1;
   }
   function drawEnding(t) { // tim bay lên quanh chữ chúc mừng
     const a = smooth((t - T_TEXT - 3) / 2); if (a <= 0) return;
@@ -557,8 +612,9 @@
       drawBokeh(t, zf);
     }
     drawCatBox(t);
+    drawGlobe(t);
     setCam(); drawFireworks(t);
-    drawFlakes(t); drawEnding(t); drawText(t); drawCaption(t);
+    drawFlakes(t); drawEnding(t); drawTextParticles(t);
   }
 
   // ---------- chuyển pixel thành ký tự ----------
