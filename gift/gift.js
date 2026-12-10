@@ -28,6 +28,22 @@
   const L1 = q.has('l1') ? q.get('l1').slice(0, 30) : LINE1;
   const L2 = q.has('l2') ? q.get('l2').slice(0, 30) : LINE2;
 
+  // Tên người nhận (?to=Lan) và lời nhắn cuối phim (?msg=...)
+  const TO = (q.get('to') || '').slice(0, 20);
+  const MSG = q.has('msg') ? q.get('msg').slice(0, 60) : `Gửi ${TO || 'bạn'}, với thật nhiều thương`;
+  // Lời dẫn chuyện: [từ giây, đến giây, nội dung]. Sửa tuỳ ý, nhớ khớp mốc thời gian ở trên.
+  const CAPTIONS = [
+    [1, 5.5, TO ? `${TO} ơi, đêm nay trời đẹp lắm…` : 'Đêm nay trời đẹp lắm…'],
+    [6, 10, 'Cực quang nhảy múa để chào bạn'],
+    [11, 17.5, 'Rồi một cái cây mọc lên giữa tuyết…'],
+    [18.5, 23, 'Mỗi ánh đèn là một điều ước nhỏ'],
+    [24, 28, 'Có một món quà đang đợi bạn…'],
+    [29.8, 34, 'Ồ, có ai trong hộp quà này!'],
+    [35, 41.5, 'Bé mèo gửi bạn thật nhiều thương'],
+    [42.5, 51, 'Chúc bạn một mùa đông thật ấm'],
+    [T_TEXT + 2, Infinity, MSG],
+  ];
+
   const FPS = 30;
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -84,6 +100,9 @@
   const ORN = Array.from({ length: 30 }, (_, i) => ({ u: 0.1 + R() * 0.85, th: R() * 6.2832, r: 1.5 + R(), c: ['#e8303a', '#f5c542', '#4f7be8', '#dfe6f2', '#e8303a'][i % 5] }));
   const LIGHTS = Array.from({ length: 46 }, () => ({ u: 0.05 + R() * 0.92, th: R() * 6.2832, ph: R() * 6.28 }));
   const BOKEH = Array.from({ length: 24 }, () => ({ x: R(), y: R() * 0.6, r: 0.05 + R() * 0.08, c: ['255,210,120', '255,110,110', '130,230,150', '255,235,200'][Math.floor(R() * 4)], p: R() * 6.28 }));
+  const R2 = rng(77);
+  for (let i = 0; i < 56; i++) FLAKES.push({ x: R2(), y: R2(), v: 0.05 + R2() * 0.09, a: 0.3 + R2() * 0.5, ph: R2() * 6.28 });
+  for (let i = 0; i < 16; i++) BOKEH.push({ x: R2(), y: R2() * 0.6, r: 0.05 + R2() * 0.08, c: ['255,210,120', '255,110,110', '130,230,150', '255,235,200'][Math.floor(R2() * 4)], p: R2() * 6.28 });
   const SNOWSPK = Array.from({ length: 80 }, () => ({ x: 50 + (R() * 2 - 1) * 54, y: 124 + R() * 22, p: R() * 6.28 }));
   const GIFTS = [
     { x: 29, y: 135, w: 9, h: 7, c: '#2f6fd0', r: '#f4f4ff', d: 0.3 }, { x: 72, y: 136, w: 10, h: 8, c: '#c8202a', r: '#f5c542', d: 0.5 },
@@ -244,6 +263,7 @@
     ctx.save();
     if (mirror) { ctx.translate(0, 100); ctx.scale(1, -0.6); ctx.translate(0, -100); ctx.globalAlpha = 0.35; }
     ctx.globalCompositeOperation = 'lighter';
+    const warm = smooth((t - T_ZIN) / 3) * (1 - smooth((t - T_ZOUT) / 4)); // cực quang ấm dần khi vào cảnh hộp quà
     const wave = (b, x) => Math.sin(x * b.k + t * b.sp + b.ph) * b.amp + Math.sin(x * b.k * 2.3 - t * b.sp * 0.7) * b.amp * 0.5;
     BANDS.forEach((b, bi) => {
       for (let x = -70; x <= 170; x += 1.4) {
@@ -252,7 +272,8 @@
         for (let j = 0; j < 6; j++) {
           const a = inten * b.a * 0.6 * Math.pow(1 - j / 6, 1.1) * (0.88 + 0.12 * Math.sin(x * 0.5 + t * 2));
           const c = j >= 4 && Math.sin(t * 0.4 + x * 0.03 + bi) > 0.5 ? [255, 90, 160] : b.c;
-          ctx.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+          const w = 0.45 * warm, W3 = [255, 150, 170];
+          ctx.fillStyle = `rgba(${lerp(c[0], W3[0], w) | 0},${lerp(c[1], W3[1], w) | 0},${lerp(c[2], W3[2], w) | 0},${a})`;
           ctx.fillRect(x, yb - hh * (j + 1) / 6, 1.6, hh / 6 + 0.3);
         }
       }
@@ -486,6 +507,34 @@
     ctx.globalAlpha = 1;
   }
 
+  function drawCaption(t) { // lời dẫn gõ chữ dần ở đáy màn hình
+    const c = CAPTIONS.find(([a, b]) => t >= a && t < b); if (!c) return;
+    const [a, b, str] = c, fade = clamp((b - t) / 0.8);
+    const lines = []; let cur = '';
+    for (const w of str.split(/\s+/)) { if (cur && (cur + ' ' + w).length > 16) { lines.push(cur); cur = w; } else cur = cur ? cur + ' ' + w : w; }
+    if (cur) lines.push(cur);
+    const font = (z) => `700 ${z}px "Trebuchet MS", Verdana, sans-serif`;
+    scr(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    let z = cols * 0.075; ctx.font = font(z);
+    const wmax = Math.max(...lines.map((l) => ctx.measureText(l).width)); if (wmax > cols * 0.9) { z *= cols * 0.9 / wmax; ctx.font = font(z); }
+    const h = lines.length * z * 1.25, yb = rows * A * 0.92; let left = Math.ceil((t - a) * 20);
+    ctx.globalAlpha = 0.4 * fade; ctx.fillStyle = '#000'; ctx.fillRect(cols * 0.04, yb - h - 3, cols * 0.92, h + 6);
+    ctx.globalAlpha = fade; ctx.lineJoin = 'round'; ctx.lineWidth = z * 0.16; ctx.strokeStyle = 'rgba(0,0,0,0.9)'; ctx.fillStyle = '#fff6d8';
+    lines.forEach((l, i) => {
+      const s2 = l.slice(0, Math.max(0, left)); left -= l.length + 1;
+      const y = yb - h + (i + 0.5) * z * 1.25; ctx.strokeText(s2, cols / 2, y); ctx.fillText(s2, cols / 2, y);
+    });
+    ctx.globalAlpha = 1;
+  }
+  function drawEnding(t) { // tim bay lên quanh chữ chúc mừng
+    const a = smooth((t - T_TEXT - 3) / 2); if (a <= 0) return;
+    scr();
+    for (let i = 0; i < 12; i++) {
+      const u = (t * 0.06 + i / 12) % 1, x = cols * (0.08 + 0.84 * ((i * 0.37) % 1)) + Math.sin(t + i) * 3;
+      heart(x, rows * A * (1 - u), 1.1 + (i % 3) * 0.4, i % 2 ? '#ffa3c0' : '#ff6f9c', a * Math.sin(u * Math.PI) * 0.85);
+    }
+  }
+
   // ---------- máy quay & dựng cảnh ----------
   function camera(t) {
     const zin = smooth((t - T_ZIN) / 3.5), zout = smooth((t - T_ZOUT) / 4.5);
@@ -509,7 +558,7 @@
     }
     drawCatBox(t);
     setCam(); drawFireworks(t);
-    drawFlakes(t); drawText(t);
+    drawFlakes(t); drawEnding(t); drawText(t); drawCaption(t);
   }
 
   // ---------- chuyển pixel thành ký tự ----------
@@ -541,6 +590,8 @@
   const bgm = document.getElementById('bgm'), hint = document.getElementById('hint'), muteBtn = document.getElementById('mute');
   let t0 = performance.now(), lastFrame = 0, started = q.has('t'), audioOn = false, noAudio = !bgm;
   if (q.has('t')) { t0 = performance.now() - (parseFloat(q.get('t')) || 0) * 1000; if (hint) hint.innerHTML = '🔊 Chạm để bật nhạc'; }
+  const againEl = document.getElementById('again');
+  if (TO && hint && hint.firstChild) hint.firstChild.nodeValue = `🎁 Quà dành cho ${TO} · Chạm để mở`;
   const animTime = () => (performance.now() - t0) / 1000;
   function playFrom(sec) { // nhạc chạy cùng nhịp với phim: nhạc nhẹ lúc cực quang, sôi lên đúng lúc cây thông mọc
     if (!bgm || noAudio) return;
@@ -571,6 +622,7 @@
     requestAnimationFrame(frame);
     if (now - lastFrame < 1000 / FPS - 1) return;
     lastFrame = now; draw(started ? animTime() : 0);
+    if (againEl) againEl.style.opacity = started && animTime() > T_TEXT + 8 ? 1 : 0;
   }
   requestAnimationFrame(frame);
 })();
