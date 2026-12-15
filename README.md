@@ -3,7 +3,7 @@
 Bó hoa ly cùng lá ruscus và hoa baby (baby's breath) nở dần bằng **ký tự ASCII màu** trên nền đen.
 Không cần thư viện, không cần build: chỉ HTML + JavaScript thuần.
 
-**▶ Xem demo:** `https://<ten-ban>.github.io/<ten-repo>/`  *(thay bằng link của bạn sau khi bật GitHub Pages)*
+**▶ Xem demo:** [trungnguyen01.github.io/motchuthoa](https://trungnguyen01.github.io/motchuthoa/)
 
 <!-- Thêm ảnh/GIF chụp màn hình ở đây: ![demo](demo.gif) -->
 
@@ -63,7 +63,7 @@ Repo → **Settings** → **Pages** → **Deploy from a branch** → nhánh `mai
 
 Thư mục [`tree/`](tree/) chứa một trang riêng: cây thông Noel 3D điều khiển bằng **webcam + nhận diện bàn tay** (MediaPipe).
 
-**▶ Xem demo:** `https://trungnguyen01.github.io/motchuthoa/tree/`
+**▶ Xem demo:** [https://trungnguyen01.github.io/motchuthoa/tree/](https://trungnguyen01.github.io/motchuthoa/tree/)
 
 - Trình duyệt sẽ hỏi quyền dùng **camera**. Hình ảnh chỉ xử lý ngay trên máy bạn, không gửi đi đâu.
 - Cần **HTTPS** hoặc `localhost` để bật camera (GitHub Pages đã có HTTPS). Mở thẳng file bằng `file://` có thể không chạy.
@@ -83,7 +83,7 @@ Thư mục [`gift/`](gift/) là một "phim" ASCII dài khoảng một phút, v�
 3. Máy quay **zoom sát hộp quà**: hộp rung, nắp bật ra, **chú mèo thò đầu ra**, chớp mắt, nhắm mắt cười, và **tim bay lên**.
 4. Sau khi tim bay hết, máy quay **zoom ra xa**, **pháo hoa** nổ khắp bầu trời cùng dòng chữ **Merry Christmas & Happy New Year**.
 
-**▶ Xem demo:** `https://trungnguyen01.github.io/motchuthoa/gift/`
+**▶ Xem demo:** [https://trungnguyen01.github.io/motchuthoa/gift/](https://trungnguyen01.github.io/motchuthoa/gift/)
 
 | Thao tác | Tác dụng |
 |---|---|
